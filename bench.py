@@ -51,7 +51,7 @@ def ask(provider: Provider, client: OpenAI, question: str) -> Answer:
         input_tokens=input_tokens,
         output_tokens=output_tokens,
         cost=round(cost, 2),
-        latency_ms=latency_ms
+        latency_ms=round(latency_ms, 1)
     )
 
 
