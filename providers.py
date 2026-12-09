@@ -46,12 +46,12 @@ def load_providers(path: str | Path) -> list[Provider]:
         )
 
         if provider.name in seen:
-            raise ValueError(f"duplicate provider name: {provider.name}")
+            raise ValueError(f"duplicate provider name: {provider.name}!r")
 
         seen.add(provider.name)
 
         if provider.input_per_million < 0 | provider.output_per_million < 0:
-            raise ValueError(f"negative price for {provider.name}")
+            raise ValueError(f"negative price for {provider.name}!r")
         
         providers.append(provider)
 
@@ -59,5 +59,14 @@ def load_providers(path: str | Path) -> list[Provider]:
 
 
 def make_client(provider: Provider) -> OpenAI:
-    # TODO: step 2
-    raise NotImplementedError
+    api_key = os.environ.get(provider.api_key_env, "").strip()
+
+    if not api_key:
+        raise MissingKeyError(f"missing API key for {provider.name}!r")
+
+    return OpenAI(
+        base_url=provider.base_url,
+        api_key=api_key,
+        timeout=TIMEOUT_SECONDS,
+        max_retries=0
+        )
