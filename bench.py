@@ -56,5 +56,40 @@ def ask(provider: Provider, client: OpenAI, question: str) -> Answer:
 
 
 def benchmark(providers: list[Provider], clients: dict[str, OpenAI], questions: list[str]) -> list[dict]:
-    # TODO: step 5
-    raise NotImplementedError
+    list: list[dict] = []
+
+    for provider in providers:
+        client = clients[provider.name]
+        answers: list[Answer] = []
+        failures = 0
+
+        for question in questions:
+            try:
+                answers.append(ask(provider, client, question))
+            except openai.APIError:
+                failures += 1
+
+        if answers:
+            avg_latency_ms = round(
+                sum(a.latency_ms for a in answers) / len(answers), 1
+            )
+            avg_cost = round(sum(a.cost for a in answers) / len(answers), 2)
+            total_cost = round(sum(a.cost for a in answers), 2)
+        else:
+            avg_latency_ms = None
+            avg_cost = None
+            total_cost = 0
+
+        list.append(
+            {
+                "provider": provider.name,
+                "model": provider.model,
+                "requests": len(questions),
+                "failures": failures,
+                "avg_latency_ms": avg_latency_ms,
+                "avg_cost": avg_cost,
+                "total_cost": total_cost,
+            }
+        )
+
+    return list
