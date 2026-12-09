@@ -21,5 +21,14 @@ def write_csv(rows: list[dict], path: str | Path) -> None:
 
 
 def choose_provider(rows: list[dict], max_latency_ms: float = MAX_LATENCY_MS) -> str:
-    # TODO: step 7
-    raise NotImplementedError
+    candidates = [r for r in rows if r["avg_latency_ms"] is not None]
+    if not candidates:
+        raise NoProviderError("no provider has an average latency")
+
+    within_limit = [r for r in candidates if r["avg_latency_ms"] <= max_latency_ms]
+    if within_limit:
+        best = min(within_limit, key=lambda r: (r["avg_cost"], r["avg_latency_ms"]))
+        return best["provider"]
+
+    best = min(candidates, key=lambda r: r["avg_latency_ms"])
+    return best["provider"]
