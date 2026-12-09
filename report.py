@@ -14,8 +14,10 @@ class NoProviderError(Exception):
 
 
 def write_csv(rows: list[dict], path: str | Path) -> None:
-    # TODO: step 6
-    raise NotImplementedError
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=CSV_COLUMNS)
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def choose_provider(rows: list[dict], max_latency_ms: float = MAX_LATENCY_MS) -> str:
